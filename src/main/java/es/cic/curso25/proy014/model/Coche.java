@@ -19,7 +19,7 @@ import jakarta.persistence.Version;
 @Entity
 @Table(name = "coche")
 public class Coche {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -27,18 +27,29 @@ public class Coche {
     @Version
     private Long version;
 
-    @Column(name = "matricula", unique = true, length = 7)
-    private String matricula;
-    @Column(name = "modelo")
+    @Column(name = "matricula", unique = true, length = 7, nullable = false) 
+    private String matricula; //Alfanúmerico, en este caso española
+
+    @Column(name = "modelo", nullable = false)
     private String modelo;
-    @Column(name = "propietario") 
+
+    @Column(name = "propietario", nullable = false)
     private String propietario;
 
-    //Cada coche tiene una plaza
-    @OneToOne(mappedBy = "coche")
+    //Plaza de la que es propietario
+    @OneToOne(mappedBy = "cochePropietario")
     @JsonBackReference
-    private Plaza plaza;
+    private Plaza plazaPropietaria;
 
+    //Plaza en la que está aparcado el coche
+    //Puede ser su plaza u otra plaza ajena
+    @OneToOne(mappedBy = "cocheAparcado")
+    @JsonBackReference
+    private Plaza plazaAparcada;
+
+    // Multas asociadas
+    //Cuando un coche aparca en una plaza que no le pertenece, se le asocia una multa
+    //Un coche podrá tener varias multas
     @OneToMany(mappedBy = "coche", cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE}, orphanRemoval = true)
     @JsonManagedReference
     private List<Multa> multas;
@@ -48,72 +59,98 @@ public class Coche {
 
     }
 
-    public Coche(Long id, Long version, String matricula, String modelo, String propietario, Plaza plaza,
-            List<Multa> multas) {
+
+    public Coche(Long id, Long version, String matricula, String modelo, String propietario, Plaza plazaPropietaria, Plaza plazaAparcada) {
         this.id = id;
         this.version = version;
         this.matricula = matricula;
         this.modelo = modelo;
         this.propietario = propietario;
-        this.plaza = plaza;
-        this.multas = multas;
+        this.plazaPropietaria = plazaPropietaria;
+        this.plazaAparcada = plazaAparcada;
     }
+
+
+
 
     public Long getId() {
         return id;
     }
 
+
     public void setId(Long id) {
         this.id = id;
     }
+
 
     public Long getVersion() {
         return version;
     }
 
+
     public void setVersion(Long version) {
         this.version = version;
     }
+
 
     public String getMatricula() {
         return matricula;
     }
 
+
     public void setMatricula(String matricula) {
         this.matricula = matricula;
     }
+
 
     public String getModelo() {
         return modelo;
     }
 
+
     public void setModelo(String modelo) {
         this.modelo = modelo;
     }
+
 
     public String getPropietario() {
         return propietario;
     }
 
+
     public void setPropietario(String propietario) {
         this.propietario = propietario;
     }
 
-    public Plaza getPlaza() {
-        return plaza;
+    public Plaza getPlazaPropietaria() {
+        return plazaPropietaria;
     }
 
-    public void setPlaza(Plaza plaza) {
-        this.plaza = plaza;
+
+    public void setPlazaPropietaria(Plaza plazaPropietaria) {
+        this.plazaPropietaria = plazaPropietaria;
     }
+
+
+    public Plaza getPlazaAparcada() {
+        return plazaAparcada;
+    }
+
+
+    public void setPlazaAparcada(Plaza plazaAparcada) {
+        this.plazaAparcada = plazaAparcada;
+    }
+
 
     public List<Multa> getMultas() {
         return multas;
     }
 
+
     public void setMultas(List<Multa> multas) {
         this.multas = multas;
     }
+
 
     @Override
     public int hashCode() {
@@ -140,13 +177,13 @@ public class Coche {
         return true;
     }
 
+
     @Override
     public String toString() {
         return "Coche [id=" + id + ", version=" + version + ", matricula=" + matricula + ", modelo=" + modelo
-                + ", propietario=" + propietario + ", plaza=" + plaza + ", multas=" + multas + "]";
+                + ", propietario=" + propietario + ", plazaPropietaria=" + plazaPropietaria
+                + ", plazaAparcada=" + plazaAparcada + "]";
     }
-
-    
 
 
 

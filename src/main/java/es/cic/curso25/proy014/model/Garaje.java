@@ -29,6 +29,7 @@ public class Garaje {
     private String nombre;
 
     //Relación con plazas - un único garaje con varias plazas
+    //Fetch por defecto es LAZY
     @OneToMany(mappedBy = "garaje", cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE}, orphanRemoval = true)
     @JsonManagedReference
     private List<Plaza> plazas;

@@ -25,24 +25,32 @@ public class Plaza {
     @Version
     private Long version;
 
-    @Column(name = "codigo")
-    private String codigo; //Plazas con código alfanumérico
-    @Column(name = "ocupada")
+    @Column(name = "codigo", nullable = false)
+    private String codigo;
+
+    @Column(name = "ocupada", nullable = false)
     private boolean ocupada;
 
-    //Relación varios a uno con garaje
-    //Un garaje con varias plazas
     @ManyToOne
-    @JoinColumn(name = "garaje_id")
+    @JoinColumn(name = "garaje_id", nullable = false)
     @JsonBackReference
     private Garaje garaje;
 
-    //Relación uno a uno con coche
-    //Cada coche tiene una plaza
+    //Coche dueño de la plaza
+    //Cada coche es dueño de una plaza
+    //No puede ser null, siempre tiene un propietario (OBLIGATORIO)
     @OneToOne
-    @JoinColumn(name = "coche_id", unique = true)
+    @JoinColumn(name = "coche_propietario_id", unique = true, nullable = false)
     @JsonManagedReference
-    private Coche coche;
+    private Coche cochePropietario;
+
+    //Coche aparcado actualmente
+    //Un coche puede estar aparcado en su plaza o en una plaza ajena
+    //La plaza puede ser null si se encuentra vacía (OPCIONAL)
+    @OneToOne
+    @JoinColumn(name = "coche_aparcado_id", unique = true, nullable = true)
+    @JsonManagedReference
+    private Coche cocheAparcado;
 
 
     public Plaza(){
@@ -50,13 +58,15 @@ public class Plaza {
     }
 
 
-    public Plaza(Long id, Long version, String codigo, boolean ocupada, Garaje garaje, Coche coche) {
+    public Plaza(Long id, Long version, String codigo, boolean ocupada, Garaje garaje, Coche cochePropietario,
+            Coche cocheAparcado) {
         this.id = id;
         this.version = version;
         this.codigo = codigo;
         this.ocupada = ocupada;
         this.garaje = garaje;
-        this.coche = coche;
+        this.cochePropietario = cochePropietario;
+        this.cocheAparcado = cocheAparcado;
     }
 
 
@@ -111,14 +121,28 @@ public class Plaza {
     }
 
 
-    public Coche getCoche() {
-        return coche;
+    public Coche getCochePropietario() {
+        return cochePropietario;
     }
 
 
-    public void setCoche(Coche coche) {
-        this.coche = coche;
+
+    public void setCochePropietario(Coche cochePropietario) {
+        this.cochePropietario = cochePropietario;
     }
+
+
+
+    public Coche getCocheAparcado() {
+        return cocheAparcado;
+    }
+
+
+
+    public void setCocheAparcado(Coche cocheAparcado) {
+        this.cocheAparcado = cocheAparcado;
+    }
+
 
 
     @Override
@@ -151,11 +175,8 @@ public class Plaza {
     @Override
     public String toString() {
         return "Plaza [id=" + id + ", version=" + version + ", codigo=" + codigo + ", ocupada=" + ocupada + ", garaje="
-                + garaje + ", coche=" + coche + "]";
+                + garaje + ", cochePropietario=" + cochePropietario + ", cocheAparcado=" + cocheAparcado + "]";
     }
-
-
-
 
 
 

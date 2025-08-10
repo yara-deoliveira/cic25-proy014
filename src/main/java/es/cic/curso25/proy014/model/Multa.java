@@ -32,8 +32,9 @@ public class Multa {
     @Column(name = "fecha")
     private LocalDate fecha;
 
+    //Un coche podría tener varias multas
     @ManyToOne
-    @JoinColumn(name = "coche_id")
+    @JoinColumn(name = "coche_id", nullable = false)
     @JsonBackReference
     private Coche coche;
 
